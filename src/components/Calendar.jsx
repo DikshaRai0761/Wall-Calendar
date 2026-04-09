@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 
-export default function Calendar({ setSelectedDate }) {
+export default function Calendar({ setSelectedDate, setCurrentDate }) {
   const [date, setDate] = useState(new Date());
   const [start, setStart] = useState(null);
   const [end, setEnd] = useState(null);
@@ -22,26 +22,37 @@ export default function Calendar({ setSelectedDate }) {
   };
 
   const handleMouseEnter = (day) => {
-    if (isSelecting) setEnd(day);
+    if (isSelecting) {
+      setEnd(day);
+    }
   };
 
-  const handleMouseUp = () => setIsSelecting(false);
+  const handleMouseUp = () => {
+    setIsSelecting(false);
+  };
 
-  const inRange = (day) =>
-    start && end && day >= Math.min(start, end) && day <= Math.max(start, end);
+  const inRange = (day) => {
+    if (!start || !end) return false;
+    return (
+      day >= Math.min(start, end) &&
+      day <= Math.max(start, end)
+    );
+  };
 
   return (
     <div onMouseUp={handleMouseUp}>
 
-      {/* DROPDOWN NAV */}
-      <div className="flex justify-between items-center mb-4 text-gray-800 dark:text-white">
+      {/* MONTH + YEAR */}
+      <div className="flex justify-between mb-4 text-gray-800 dark:text-white">
 
         {/* MONTH */}
         <select
           value={month}
-          onChange={(e) =>
-            setDate(new Date(year, parseInt(e.target.value), 1))
-          }
+          onChange={(e) => {
+            const newDate = new Date(year, parseInt(e.target.value), 1);
+            setDate(newDate);
+            setCurrentDate(newDate); // 🔥 FIX
+          }}
           className="px-2 py-1 rounded bg-white dark:bg-gray-700"
         >
           {[
@@ -53,17 +64,19 @@ export default function Calendar({ setSelectedDate }) {
         </select>
 
         {/* YEAR */}
-        <select
+        <input
+          type="number"
           value={year}
-          onChange={(e) =>
-            setDate(new Date(parseInt(e.target.value), month, 1))
-          }
-          className="px-2 py-1 rounded bg-white dark:bg-gray-700"
-        >
-          {Array.from({ length: 50 }, (_, i) => 2000 + i).map((y) => (
-            <option key={y} value={y}>{y}</option>
-          ))}
-        </select>
+          onChange={(e) => {
+            let y = parseInt(e.target.value);
+            if (y > 0 && y < 3000) {
+              const newDate = new Date(y, month, 1);
+              setDate(newDate);
+              setCurrentDate(newDate); // 🔥 FIX
+            }
+          }}
+          className="w-24 px-2 py-1 rounded bg-white dark:bg-gray-700 text-center"
+        />
 
       </div>
 
@@ -88,12 +101,14 @@ export default function Calendar({ setSelectedDate }) {
               onMouseEnter={() => handleMouseEnter(d)}
               whileHover={{ scale: 1.08 }}
               className={`p-3 rounded-2xl text-center cursor-pointer
-              transition-all duration-300 backdrop-blur-md
+              transition-all duration-300
               text-gray-800 dark:text-gray-100
+
               ${d === start ? "bg-green-500 text-white shadow-lg scale-105" : ""}
               ${d === end ? "bg-red-500 text-white shadow-lg scale-105" : ""}
-              ${inRange(d) ? "bg-blue-200/60" : ""}
+              ${inRange(d) ? "bg-blue-200/70" : ""}
               ${d === today ? "border border-blue-500" : ""}
+
               hover:bg-blue-100 dark:hover:bg-gray-700`}
             >
               {d}
@@ -102,6 +117,12 @@ export default function Calendar({ setSelectedDate }) {
         })}
       </div>
 
+      {/* RANGE INFO */}
+      {start && end && (
+        <p className="mt-2 text-sm text-gray-600 dark:text-white">
+          Selected {Math.abs(end - start) + 1} days
+        </p>
+      )}
     </div>
   );
 }
