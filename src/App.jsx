@@ -6,18 +6,19 @@ export default function App() {
   const [dark, setDark] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
 
+  // 🔥 NEW STATE (IMPORTANT)
+  const [currentDate, setCurrentDate] = useState(new Date());
+
   useEffect(() => {
     const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     setDark(isDark);
   }, []);
 
-  const today = new Date();
-
   return (
     <div className={dark ? "dark" : ""}>
       <div className="min-h-screen relative overflow-hidden">
 
-        {/* GLOW BACKGROUND */}
+        {/* Glow */}
         <div className="absolute top-0 left-0 w-96 h-96 bg-purple-400 opacity-30 blur-3xl"></div>
         <div className="absolute bottom-0 right-0 w-96 h-96 bg-blue-400 opacity-30 blur-3xl"></div>
 
@@ -25,9 +26,8 @@ export default function App() {
         from-indigo-100 via-white to-blue-100 
         dark:from-gray-900 dark:via-gray-800 dark:to-black transition">
 
-          {/* MAIN CARD */}
-          <div className="max-w-5xl mx-auto mt-6 rounded-2xl shadow-2xl overflow-hidden 
-          bg-white/60 dark:bg-white/10 backdrop-blur-xl">
+          <div className="max-w-5xl mx-auto mt-6 rounded-2xl shadow-2xl 
+          bg-white/60 dark:bg-white/10 backdrop-blur-xl overflow-hidden">
 
             {/* HERO */}
             <div className="relative h-56">
@@ -38,34 +38,30 @@ export default function App() {
 
               <div className="absolute inset-0 bg-black/30"></div>
 
-              {/* TRIANGLE */}
-              <div
-                className="absolute bottom-0 left-0 w-full h-24 bg-indigo-500"
-                style={{
-                  clipPath:
-                    "polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)",
-                }}
-              />
-
-              {/* MONTH TEXT */}
+              {/* 🔥 FIXED TEXT (DYNAMIC NOW) */}
               <div className="absolute bottom-6 right-6 text-white text-2xl font-bold">
-                {today.toLocaleString("default", { month: "long" })}{" "}
-                {today.getFullYear()}
+                {currentDate.toLocaleString("default", { month: "long" })}{" "}
+                {currentDate.getFullYear()}
               </div>
 
-              {/* DARK MODE */}
               <button
                 onClick={() => setDark(!dark)}
-                className="absolute top-4 right-4 bg-white/80 px-3 py-1 rounded"
-              >
+                className="absolute top-4 right-4 bg-white/80 px-3 py-1 rounded">
                 🌙
               </button>
             </div>
 
             {/* CONTENT */}
             <div className="grid md:grid-cols-2 gap-6 p-6">
-              <Calendar setSelectedDate={setSelectedDate} />
+              
+              {/* 🔥 PASSING STATE */}
+              <Calendar 
+                setSelectedDate={setSelectedDate} 
+                setCurrentDate={setCurrentDate}
+              />
+              
               <Notes selectedDate={selectedDate} />
+
             </div>
 
           </div>
